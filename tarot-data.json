@@ -117,7 +117,7 @@ tarot_78 = [
 ]
 
 for item in tarot_78:
-    item["img"] = f"./image-tarot/{major_files[item['id']]}"
+    item["img"] = f"./cards/{major_files[item['id']]}"
 
 suits_info = [
     ("Wands", "權杖", "火元素・行動與熱情", [
@@ -196,7 +196,7 @@ for suit_key, suit_zh, elem_desc, cards in suits_info:
             "suit": suit_key,
             "number": num,
             "name": f"{suit_zh}{num_zh} ({num_en} of {suit_key})",
-            "img": f"./image-tarot/{suit_key}{img_num}.webp",
+            "img": f"./cards/{suit_key}{img_num}.webp",
             "elements": elements,
             "upright": f"{elem_desc}。{up}",
             "reversed": rev

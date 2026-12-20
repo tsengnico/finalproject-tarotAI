@@ -344,17 +344,59 @@
       showStep(2);
     }
 
-    function analyzeQuestion() {
+     function analyzeQuestion() {
       const q = document.getElementById('userQuestion').value.trim();
       if (!q) return alert("請先輸入你想問的問題！");
       state.question = q;
 
-      const msgMap = {
-        healing: `聽到你想問「${q}」，為了讓等一下的解讀更貼近你的心，可以先告訴我：<br>1. 你目前處在什麼生活或關係階段？<br>2. 最近有沒有什麼讓你特別在意的小事件？`,
-        sharp: `先停一下，「${q}」太模糊了。解牌前先交代清楚：<br>1. 你現在的真實處境是什麼？<br>2. 你真正想知道的是「有沒有機會」，還是「該怎麼調整」？`,
-        mystic: `星象已接收到你的疑問。然命運之鏡需映照現實方能清晰——請告知我，你目前處於何種緣分或階段？心中最深的牽掛為何？`
+      const isChoice = /要不要|還是|二選一|抉擇|選哪|告白|丟球|攤牌/.test(q);
+      const isRelation = /告白|感情|曖昧|喜歡|對方|交往|關係|復合|冷戰/.test(q);
+      const isInner = /焦慮|內耗|壓力|累|迷惘|情緒|睡不好|自我懷疑/.test(q);
+
+      let spreadKey = "time";
+      let reason = "你想看脈絡與推進節奏，聖三角最俐落。";
+      let focusPrompts = [
+        "這件事目前卡在「資訊不夠」還是「怕承擔後果」？",
+        "如果今天不用給出最終答案，你最想先確認哪一個細節？"
+      ];
+
+      if (/要不要|還是|二選一|抉擇|選哪/.test(q)) {
+        spreadKey = "choice";
+        reason = "問題帶有明顯兩難，改用「二選一牌陣」把兩條路的發展與代價攤開比較。";
+        focusPrompts = [
+          "選項 A 與選項 B 各自最讓你捨不得的是什麼？",
+          "你現在比較害怕選錯，還是害怕一直不選？"
+        ];
+      } else if (isRelation) {
+        spreadKey = "relationship";
+        reason = "涉及雙人互動與推進時機，推薦「關係發展牌陣」拆出雙方狀態與阻礙。";
+        focusPrompts = [
+          "你們平常互動是線下見面多，還是訊息往來居多？",
+          "如果現在告白，你最擔心的是被句點，還是連原本的相處都回不去？"
+        ];
+      } else if (isInner) {
+        spreadKey = "mind";
+        reason = "偏重狀態與負荷拆解，推薦「身心靈牌陣」先看現實與情緒落差。";
+        focusPrompts = [
+          "這個念頭通常在什麼時間點最容易放大？",
+          "最近有沒有一件小事讓你覺得特別消耗？"
+        ];
+      } else if (isChoice) {
+        spreadKey = "choice";
+        reason = "建議用「二選一牌陣」對照不同行動的走向。";
+      }
+
+      const selectEl = document.getElementById('spreadSelect');
+      if (selectEl) selectEl.value = spreadKey;
+
+      const toneLead = {
+        healing: `針對「${q}」，我先幫你把牌陣切到 **${SPREADS[spreadKey].label}**（${reason}）。在抽牌前想先聽聽：`,
+        sharp: `問「${q}」之前先對焦——我幫你切到 **${SPREADS[spreadKey].label}**（${reason}）。先回答這兩題：`,
+        mystic: `「${q}」之象宜以 **${SPREADS[spreadKey].label}** 映照（${reason}）。入局前先留兩道引子：`
       };
-      document.getElementById('clarifyMsg').innerHTML = msgMap[state.persona];
+
+      document.getElementById('clarifyMsg').innerHTML =
+        `${toneLead[state.persona]}<br>1. ${focusPrompts[0]}<br>2. ${focusPrompts[1]}`;
       document.getElementById('clarifyBox').classList.remove('hidden');
     }
 

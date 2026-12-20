@@ -28,7 +28,7 @@ export default {
     }
 
     try {
-      const { messages, model = "llama-3.3-70b-versatile" } = await request.json();
+      const { messages, model = "llama-3.1-8b-instant" } = await request.json();
 
       if (!env.GROQ_API_KEY) {
         return new Response(

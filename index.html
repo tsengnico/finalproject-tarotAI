@@ -29,7 +29,7 @@
     }
     .card-back {
       background: linear-gradient(135deg, #312e81 0%, #1e1b4b 50%, #4c1d95 100%);
-      border: 2px solid #fbbf24;
+      border: 1.5px solid #fbbf24;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -53,26 +53,28 @@
     .shuffling .stack-a { animation: shuffleLeft 0.55s ease-in-out infinite; }
     .shuffling .stack-b { animation: shuffleRight 0.55s ease-in-out infinite; }
 
-    /* 橫向扇形挑牌區 */
+    /* 78 張橫向弧形展牌區 */
     .fan-card {
-      transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
-      margin-left: -34px;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, opacity 0.22s ease;
+      margin-left: -46px;
+      transform-origin: bottom center;
     }
     .fan-card:first-child { margin-left: 0; }
     .fan-card:hover:not(.picked) {
-      transform: translateY(-22px) scale(1.06);
-      z-index: 40;
-      box-shadow: 0 0 20px rgba(251, 191, 36, 0.65);
+      transform: translateY(-28px) scale(1.08) rotate(0deg) !important;
+      z-index: 60 !important;
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.75);
     }
     .fan-card.picked {
-      opacity: 0.15;
+      opacity: 0.12;
       pointer-events: none;
-      transform: translateY(-40px) scale(0.9);
+      transform: translateY(-48px) scale(0.85) !important;
     }
 
     /* 捲軸美化 */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+    ::-webkit-scrollbar { width: 6px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 4px; }
   </style>
 </head>
 <body class="text-slate-100 min-h-screen flex flex-col">
@@ -136,11 +138,11 @@
       </div>
     </section>
 
-    <!-- 步驟 2：背景釐清 -->
+    <!-- 步驟 2：背景釐清 & 自由選擇牌陣 -->
     <section id="step2" class="hidden max-w-2xl mx-auto w-full space-y-5">
       <div class="text-center space-y-1">
-        <h2 class="serif text-2xl font-bold text-white">背景釐清 & 牌陣推薦</h2>
-        <p class="text-slate-400 text-sm">為了避免「亂解牌」，先簡單說說你的困惑，占卜師會反問確認並推薦最適合的牌陣</p>
+        <h2 class="serif text-2xl font-bold text-white">背景釐清 & 選擇牌陣</h2>
+        <p class="text-slate-400 text-sm">輸入你的問題並補充現況，接著選擇最適合這次占卜的牌陣</p>
       </div>
 
       <div class="bg-slate-900/80 border border-slate-700 rounded-2xl p-4 md:p-6 space-y-4 shadow-xl">
@@ -153,28 +155,31 @@
           讓占卜師分析並反問背景 ✨
         </button>
 
-        <div id="clarifyBox" class="hidden pt-4 border-t border-slate-800 space-y-3">
+        <div id="clarifyBox" class="hidden pt-4 border-t border-slate-800 space-y-4">
           <div id="clarifyMsg" class="text-sm text-indigo-100 bg-indigo-950/60 border border-indigo-500/30 p-3.5 rounded-xl leading-relaxed"></div>
           <input id="userContext" type="text" placeholder="簡單補充現況（例：目前仍在觀望中，希望了解可以優先注意哪些方向）" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none p-3 text-sm text-white">
-          
-          <div class="bg-slate-950/80 border border-amber-500/30 p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div class="text-xs text-amber-300 font-medium">系統推薦牌陣</div>
-              <div id="recommendedSpread" class="serif text-lg font-bold text-white">聖三角牌陣（過去 / 現在 / 未來）</div>
-            </div>
-            <button onclick="startShuffleStage()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition whitespace-nowrap">
-              確認並開始洗牌 →
+
+          <div class="bg-slate-950/80 border border-amber-500/30 p-4 rounded-xl space-y-3">
+            <label for="spreadSelect" class="block text-xs text-amber-300 font-medium">選擇這次要使用的牌陣</label>
+            <select id="spreadSelect" class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-2.5 text-sm text-white">
+              <option value="time">聖三角牌陣（3 張）：過去 / 現在 / 未來</option>
+              <option value="mind">身心靈牌陣（3 張）：現實狀態 / 內在情緒 / 核心課題</option>
+              <option value="relationship">關係發展牌陣（4 張）：我的狀態 / 對方狀態 / 關係阻礙 / 未來走向</option>
+              <option value="choice">二選一牌陣（5 張）：現況 / 選項A發展 / 選項A結果 / 選項B發展 / 選項B結果</option>
+            </select>
+            <button onclick="startShuffleStage()" class="w-full px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">
+              確認牌陣並開始洗牌 →
             </button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 步驟 3：互動式洗牌 → 親手挑 3 張 → 3D 翻牌 -->
+    <!-- 步驟 3：互動式洗牌 → 從 78 張親手挑牌 → 3D 翻牌 -->
     <section id="step3" class="hidden space-y-6">
       <div class="text-center space-y-1">
         <h2 id="drawStageTitle" class="serif text-2xl font-bold text-white">靜下心，默念你的問題…</h2>
-        <p id="drawStageSub" class="text-slate-400 text-sm">感覺能量準備好了，就點擊下方按鈕展開牌陣</p>
+        <p id="drawStageSub" class="text-slate-400 text-sm">感覺能量準備好了，就點擊下方按鈕展開 78 張完整牌陣</p>
       </div>
 
       <!-- 階段 3A：洗牌動態牌堆 -->
@@ -190,26 +195,26 @@
           </div>
         </div>
         <button onclick="spreadDeck()" class="px-7 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold shadow-lg transition">
-          停止洗牌，展開牌陣 ✦
+          停止洗牌，展開 78 張牌陣 ✦
         </button>
       </div>
 
-      <!-- 階段 3B：挑牌槽位 + 橫向扇形展牌 -->
+      <!-- 階段 3B：挑牌槽位 + 78 張橫向弧形展牌 -->
       <div id="pickStage" class="hidden space-y-6">
-        <!-- 上方 3 個目標槽位（挑完後直接在這裡翻牌） -->
-        <div id="slotGrid" class="grid grid-cols-3 gap-3 sm:gap-5 max-w-2xl mx-auto"></div>
+        <div id="slotGrid" class="grid gap-3 sm:gap-4 max-w-4xl mx-auto"></div>
 
-        <!-- 下方一排可親手挑選的牌背 -->
         <div id="fanWrapper" class="space-y-2">
-          <div class="text-center text-xs text-amber-300 font-medium">左右滑動並憑直覺點擊挑選 <span id="pickRemaining">3</span> 張牌</div>
-          <div class="overflow-x-auto pb-4 pt-8 px-6">
-            <div id="fanDeck" class="flex items-center justify-start sm:justify-center min-w-max mx-auto"></div>
+          <div class="text-center text-xs text-amber-300 font-medium">
+            已展開完整 78 張牌・左右滑動並憑直覺點擊挑選 <span id="pickRemaining">3</span> 張牌
+          </div>
+          <div class="overflow-x-auto pb-6 pt-10 px-6">
+            <div id="fanDeck" class="flex items-end justify-start min-w-max mx-auto"></div>
           </div>
         </div>
 
         <div class="flex justify-center pt-1">
           <button id="toChatBtn" onclick="goToReading()" disabled class="px-8 py-3 rounded-xl bg-slate-700 text-slate-400 font-bold transition disabled:cursor-not-allowed">
-            請先挑選 3 張牌並全部翻開
+            請先挑選並翻開所有卡牌
           </button>
         </div>
       </div>
@@ -222,7 +227,7 @@
           <h3 class="serif text-lg font-bold text-amber-200">你的牌陣圖像</h3>
           <span class="text-xs text-slate-400">點擊放大看細節</span>
         </div>
-        <div id="readingCardsPreview" class="grid grid-cols-3 gap-3"></div>
+        <div id="readingCardsPreview" class="grid grid-cols-3 gap-2.5"></div>
         <div id="cardDetailBox" class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-xs md:text-sm text-slate-300 leading-relaxed min-h-[100px]">
           👆 點擊上方任一張卡牌，查看它的<span class="text-amber-300">牌面視覺元素</span>與<span class="text-indigo-300">正逆位核心牌義</span>。
         </div>
@@ -251,7 +256,6 @@
   </main>
 
   <script>
-    // ====== 設定區：已填入你的 Cloudflare Worker 網址 ======
     const WORKER_API_URL = "https://young-fog-c8fb.tsengnico0625.workers.dev";
 
     let TAROT_DECK = [];
@@ -273,9 +277,17 @@
       }
     };
 
-    const POSITIONS = ["過去 / 背景", "現在 / 核心", "未來 / 走向"];
+    const SPREADS = {
+      time: { label: "聖三角牌陣", positions: ["過去 / 背景", "現在 / 核心", "未來 / 走向"] },
+      mind: { label: "身心靈牌陣", positions: ["現實狀態", "內在情緒", "核心課題"] },
+      relationship: { label: "關係發展牌陣", positions: ["我的狀態", "對方狀態", "關係阻礙", "未來走向"] },
+      choice: { label: "二選一牌陣", positions: ["現況核心", "選項A發展", "選項A結果", "選項B發展", "選項B結果"] }
+    };
+
     let state = {
       persona: null,
+      spreadKey: "time",
+      positions: SPREADS.time.positions,
       question: "",
       context: "",
       shuffledPool: [],
@@ -284,18 +296,17 @@
       chatHistory: []
     };
 
-    // 載入外部 tarot-data.json
     async function loadTarotData() {
       try {
         const res = await fetch("./tarot-data.json");
-        TAROT_DECK = await res.json();
+        const data = await res.json();
+        TAROT_DECK = Array.isArray(data) ? data : (data.cards || []);
       } catch (err) {
         console.error("無法讀取 tarot-data.json", err);
       }
     }
     loadTarotData();
 
-    // 破圖備援卡面（取代醜醜的破圖圖示）
     function renderCardImage(c, extraClass = "") {
       const safeName = c.name.split(' ')[0];
       return `
@@ -347,22 +358,23 @@
       document.getElementById('clarifyBox').classList.remove('hidden');
     }
 
-    // 階段 3A：開始洗牌
     function startShuffleStage() {
-      if (TAROT_DECK.length < 3) {
+      if (TAROT_DECK.length < 5) {
         return alert("牌庫尚未載入完成，請確認 tarot-data.json 已正確上傳至 GitHub。");
       }
       state.context = document.getElementById('userContext').value.trim() || "未特別補充";
+      state.spreadKey = document.getElementById('spreadSelect').value;
+      state.positions = SPREADS[state.spreadKey].positions;
       state.drawn = [];
       state.flippedCount = 0;
 
-      // Fisher-Yates 洗牌並抽 18 張展開成扇形供挑選
+      // 洗開完整 78 張牌
       const pool = [...TAROT_DECK];
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [pool[i], pool[j]] = [pool[j], pool[i]];
       }
-      state.shuffledPool = pool.slice(0, Math.min(18, pool.length)).map(card => ({
+      state.shuffledPool = pool.map(card => ({
         ...card,
         isReversed: Math.random() < 0.5
       }));
@@ -371,79 +383,91 @@
       document.getElementById('pickStage').classList.add('hidden');
       document.getElementById('fanWrapper').classList.remove('hidden');
       document.getElementById('drawStageTitle').textContent = "靜下心，默念你的問題…";
-      document.getElementById('drawStageSub').textContent = "感覺能量準備好了，就點擊下方按鈕展開牌陣";
+      document.getElementById('drawStageSub').textContent = `本次使用「${SPREADS[state.spreadKey].label}」（共 ${state.positions.length} 張）`;
       showStep(3);
     }
 
-    // 階段 3B：展開扇形牌陣
     function spreadDeck() {
+      const totalPick = state.positions.length;
       document.getElementById('shuffleStage').classList.add('hidden');
       document.getElementById('pickStage').classList.remove('hidden');
-      document.getElementById('drawStageTitle').textContent = "憑直覺，從牌陣中選出 3 張牌";
-      document.getElementById('drawStageSub').textContent = "點選後的牌會依序飛入「過去 / 現在 / 未來」槽位";
-      document.getElementById('pickRemaining').textContent = "3";
+      document.getElementById('drawStageTitle').textContent = `憑直覺，從 78 張牌中選出 ${totalPick} 張`;
+      document.getElementById('drawStageSub').textContent = "左右滑動展開的牌陣，點選後會依序飛入對應槽位";
+      document.getElementById('pickRemaining').textContent = totalPick;
 
-      // 建立 3 個空槽位
-      document.getElementById('slotGrid').innerHTML = POSITIONS.map((pos, idx) => `
+      const slotGrid = document.getElementById('slotGrid');
+      slotGrid.className = totalPick <= 3
+        ? "grid grid-cols-3 gap-3 sm:gap-5 max-w-2xl mx-auto"
+        : totalPick === 4
+          ? "grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto"
+          : "grid grid-cols-2 sm:grid-cols-5 gap-3 max-w-5xl mx-auto";
+
+      slotGrid.innerHTML = state.positions.map((pos, idx) => `
         <div class="flex flex-col items-center gap-2">
-          <div class="text-xs font-medium text-amber-300 tracking-wider">${pos}</div>
-          <div id="slot${idx}" class="w-full h-44 sm:h-64 rounded-xl border-2 border-dashed border-slate-600/80 bg-slate-900/40 flex items-center justify-center text-xs text-slate-500">
+          <div class="text-xs font-medium text-amber-300 tracking-wider text-center">${pos}</div>
+          <div id="slot${idx}" class="w-full h-40 sm:h-56 rounded-xl border-2 border-dashed border-slate-600/80 bg-slate-900/40 flex items-center justify-center text-xs text-slate-500">
             等待挑選…
           </div>
         </div>
       `).join('');
 
-      // 建立扇形牌背
-      document.getElementById('fanDeck').innerHTML = state.shuffledPool.map((_, idx) => `
-        <button id="fan${idx}" onclick="pickCard(${idx})"
-          class="fan-card w-16 h-28 sm:w-20 sm:h-32 rounded-lg card-back shadow-xl cursor-pointer flex-shrink-0 flex flex-col items-center justify-center">
-          <span class="text-lg text-amber-300/90">✦</span>
-        </button>
-      `).join('');
+      // 展開完整 78 張，帶有微幅弧度
+      const n = state.shuffledPool.length;
+      document.getElementById('fanDeck').innerHTML = state.shuffledPool.map((_, idx) => {
+        const ratio = (idx / Math.max(1, n - 1)) - 0.5;
+        const rot = (ratio * 10).toFixed(2);
+        const y = Math.round(Math.abs(ratio) * 14);
+        return `
+          <button id="fan${idx}" onclick="pickCard(${idx})"
+            style="transform: rotate(${rot}deg) translateY(${y}px); z-index: ${idx};"
+            class="fan-card w-16 h-28 sm:w-[70px] sm:h-[116px] rounded-lg card-back shadow-xl cursor-pointer flex-shrink-0 flex flex-col items-center justify-center">
+            <span class="text-base text-amber-300/90">✦</span>
+          </button>
+        `;
+      }).join('');
 
       const btn = document.getElementById('toChatBtn');
       btn.disabled = true;
-      btn.textContent = "請先挑選 3 張牌並全部翻開";
+      btn.textContent = `請先挑選 ${totalPick} 張牌並全部翻開`;
       btn.className = "px-8 py-3 rounded-xl bg-slate-700 text-slate-400 font-bold transition";
     }
 
-    // 點選一張牌放進槽位
     function pickCard(poolIdx) {
-      if (state.drawn.length >= 3) return;
+      const totalPick = state.positions.length;
+      if (state.drawn.length >= totalPick) return;
       document.getElementById(`fan${poolIdx}`).classList.add('picked');
 
       const slotIdx = state.drawn.length;
-      const card = { ...state.shuffledPool[poolIdx], position: POSITIONS[slotIdx] };
+      const card = { ...state.shuffledPool[poolIdx], position: state.positions[slotIdx] };
       state.drawn.push(card);
 
-      const remaining = 3 - state.drawn.length;
-      document.getElementById('pickRemaining').textContent = remaining;
+      document.getElementById('pickRemaining').textContent = totalPick - state.drawn.length;
 
       const slotEl = document.getElementById(`slot${slotIdx}`);
-      slotEl.className = "card-scene w-full h-44 sm:h-64 cursor-pointer";
+      slotEl.className = "card-scene w-full h-40 sm:h-56 cursor-pointer";
       slotEl.onclick = () => flipCard(slotIdx);
       slotEl.innerHTML = `
         <div id="cardInner${slotIdx}" class="card-inner">
           <div class="card-face card-back shadow-xl flex-col gap-1">
-            <div class="text-2xl sm:text-3xl text-amber-300">✦</div>
-            <div class="serif text-amber-200 text-[10px] sm:text-xs tracking-widest">點擊翻牌</div>
+            <div class="text-2xl text-amber-300">✦</div>
+            <div class="serif text-amber-200 text-[10px] tracking-widest">點擊翻牌</div>
           </div>
           <div class="card-face card-front flex flex-col justify-between p-1.5 bg-slate-900">
-            <div class="w-full h-[82%] flex items-center justify-center overflow-hidden">
+            <div class="w-full h-[80%] flex items-center justify-center overflow-hidden">
               ${renderCardImage(card)}
             </div>
-            <div class="text-center text-[10px] sm:text-xs font-bold py-0.5 truncate ${card.isReversed ? 'text-rose-300' : 'text-amber-200'}">
+            <div class="text-center text-[10px] font-bold py-0.5 truncate ${card.isReversed ? 'text-rose-300' : 'text-amber-200'}">
               ${card.name.split(' ')[0]} · ${card.isReversed ? '逆位' : '正位'}
             </div>
           </div>
         </div>
       `;
 
-      if (state.drawn.length === 3) {
+      if (state.drawn.length === totalPick) {
         document.getElementById('fanWrapper').classList.add('hidden');
-        document.getElementById('drawStageTitle').textContent = "選牌完成！點擊 3 張牌揭曉答案";
+        document.getElementById('drawStageTitle').textContent = `選牌完成！點擊 ${totalPick} 張牌揭曉答案`;
         document.getElementById('drawStageSub').textContent = "翻開全部卡牌後，占卜師就會立即為你深度解讀";
-        document.getElementById('toChatBtn').textContent = "請先翻開所有卡牌 (0/3)";
+        document.getElementById('toChatBtn').textContent = `請先翻開所有卡牌 (0/${totalPick})`;
       }
     }
 
@@ -452,17 +476,42 @@
       if (!inner || inner.classList.contains('is-flipped')) return;
       inner.classList.add('is-flipped');
       state.flippedCount++;
+      const totalPick = state.positions.length;
       const btn = document.getElementById('toChatBtn');
-      if (state.flippedCount === 3) {
+      if (state.flippedCount === totalPick) {
         btn.disabled = false;
         btn.textContent = "進入深度解牌與對話 →";
         btn.className = "px-8 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold shadow-lg transition cursor-pointer";
       } else {
-        btn.textContent = `請先翻開所有卡牌 (${state.flippedCount}/3)`;
+        btn.textContent = `請先翻開所有卡牌 (${state.flippedCount}/${totalPick})`;
       }
     }
 
-    // 步驟 4：一進去就自動呼叫 Groq API 做深度解牌
+    async function callWorkerAI(messages) {
+      const res = await fetch(WORKER_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages })
+      });
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error(`Worker 回傳非 JSON（HTTP ${res.status}）：${text.slice(0, 120)}`);
+      }
+      if (!res.ok) {
+        const msg = data?.error?.message || data?.error || text.slice(0, 150);
+        throw new Error(`API 錯誤（HTTP ${res.status}）：${msg}`);
+      }
+      const reply = data?.choices?.[0]?.message?.content;
+      if (!reply) {
+        const errHint = data?.error?.message || JSON.stringify(data).slice(0, 180);
+        throw new Error(`未取得回覆內容，回傳明細：${errHint}`);
+      }
+      return reply;
+    }
+
     async function goToReading() {
       const preview = document.getElementById('readingCardsPreview');
       preview.innerHTML = state.drawn.map((c, idx) => `
@@ -470,7 +519,7 @@
           <div class="w-full h-24 sm:h-28 flex items-center justify-center overflow-hidden">
             ${renderCardImage(c)}
           </div>
-          <div class="text-[11px] mt-1 font-medium ${c.isReversed ? 'text-rose-300' : 'text-amber-200'}">
+          <div class="text-[10px] mt-1 font-medium leading-tight ${c.isReversed ? 'text-rose-300' : 'text-amber-200'}">
             ${c.name.split(' ')[0]}<br>${c.isReversed ? '逆位' : '正位'}
           </div>
         </button>
@@ -486,11 +535,11 @@
           role: "system",
           content: `${persona.systemPrompt}
 
-請你嚴格根據以下知識庫牌義進行深度塔羅解讀，不可胡謅不存在的牌面元素。
+本次使用的是「${SPREADS[state.spreadKey].label}」。請嚴格根據以下知識庫牌義進行深度塔羅解讀，不可胡謅不存在的牌面元素。
 回覆請使用繁體中文，結構包含：
 1. 符合角色口吻的簡短開場（呼應使用者的問題與現況）
-2. 逐張解析「過去 / 現在 / 未來」三張牌：結合「正逆位」與「至少一個具體牌面視覺元素」說故事
-3. 整體串聯與現實建議：三張牌連起來代表什麼趨勢？給出 1～2 個具體可執行的方向
+2. 逐張解析牌陣中的每張牌：結合「位置含義」、「正逆位」與「至少一個具體牌面視覺元素」說故事
+3. 整體串聯與現實建議：整組牌連起來代表什麼趨勢？給出 1～2 個具體可執行的方向
 4. 結尾提出一個貼合牌面的延伸反問，邀請使用者繼續對話
 
 【使用者資訊】
@@ -502,7 +551,7 @@ ${deckSummary}`
         },
         {
           role: "user",
-          content: "我已經抽完並翻開三張牌了，請開始為我進行完整的解讀。"
+          content: "我已經抽完並翻開所有牌了，請開始為我進行完整的解讀。"
         }
       ];
 
@@ -510,26 +559,13 @@ ${deckSummary}`
       chat.innerHTML = "";
       showStep(4);
 
-      if (!WORKER_API_URL) {
-        const mock = `⚠️ 尚未在 <code>index.html</code> 填入 <code>WORKER_API_URL</code>，所以目前無法呼叫真實 Groq AI 深度解牌。<br><br>你抽到的是：<br>` +
-          state.drawn.map(c => `• <b>${c.position}</b>：${c.name}（${c.isReversed ? '逆位' : '正位'}）`).join('<br>');
-        appendMessage('ai', mock);
-        return;
-      }
-
-      const loadingId = appendMessage('ai', `<span class="text-amber-200 animate-pulse">${persona.avatar} 正在凝視你的牌面，感應三張牌的脈絡…</span>`);
+      const loadingId = appendMessage('ai', `<span class="text-amber-200 animate-pulse">${persona.avatar} 正在凝視你的牌面，感應整體脈絡…</span>`);
       try {
-        const res = await fetch(WORKER_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: state.chatHistory })
-        });
-        const data = await res.json();
-        const reply = data?.choices?.[0]?.message?.content || "抱歉，占卜師暫時連不上靈界訊號。";
+        const reply = await callWorkerAI(state.chatHistory);
         state.chatHistory.push({ role: "assistant", content: reply });
         updateMessage(loadingId, reply.replace(/\n/g, '<br>'));
       } catch (err) {
-        updateMessage(loadingId, `連線錯誤：${err.message}`);
+        updateMessage(loadingId, `<span class="text-rose-300">⚠️ ${err.message}</span>`);
       }
     }
 
@@ -576,24 +612,13 @@ ${deckSummary}`
       input.value = "";
       state.chatHistory.push({ role: "user", content: text });
 
-      if (!WORKER_API_URL) {
-        appendMessage('ai', `尚未填入 <code>WORKER_API_URL</code>，無法呼叫 Groq API。`);
-        return;
-      }
-
       const loadingId = appendMessage('ai', `<span class="text-slate-400 animate-pulse">思考中…</span>`);
       try {
-        const res = await fetch(WORKER_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: state.chatHistory })
-        });
-        const data = await res.json();
-        const reply = data?.choices?.[0]?.message?.content || "抱歉，占卜師暫時連不上靈界訊號。";
+        const reply = await callWorkerAI(state.chatHistory);
         state.chatHistory.push({ role: "assistant", content: reply });
         updateMessage(loadingId, reply.replace(/\n/g, '<br>'));
       } catch (err) {
-        updateMessage(loadingId, `連線錯誤：${err.message}`);
+        updateMessage(loadingId, `<span class="text-rose-300">⚠️ ${err.message}</span>`);
       }
     }
   </script>

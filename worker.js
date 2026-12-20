@@ -28,7 +28,7 @@ export default {
     }
 
     try {
-      const { messages, model = "llama-3.1-8b-instant" } = await request.json();
+      const { messages, model = "openai/gpt-oss-120b" } = await request.json();
 
       if (!env.GROQ_API_KEY) {
         return new Response(

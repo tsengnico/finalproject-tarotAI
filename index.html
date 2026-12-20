@@ -608,7 +608,7 @@
         content: `我剛補抽了一張【${adviceCard.position}】：${adviceCard.name}（${adviceCard.isReversed ? '逆位' : '正位'}）。
 - 牌面視覺元素：${adviceCard.elements}
 - 核心牌義：${adviceCard.isReversed ? adviceCard.reversed : adviceCard.upright}
-請結合我原本的牌陣與問題，用 250 字左右解析這張建議牌並給出下一步行動。`
+請結合我原本的牌陣與問題，用自然口吻融入原本的牌陣脈絡解析這張建議牌，並給出貼合問題的下一步行動（約 250 字內、不加段落標籤）。`
       });
 
       const loadingId = appendMessage('ai', `<span class="text-amber-200 animate-pulse">${persona.avatar} 正在解讀你的建議牌…</span>`);
@@ -661,11 +661,13 @@
 
 本次使用的是「${SPREADS[state.spreadKey].label}」。請嚴格依據以下知識庫牌義解牌，不可編造不存在的牌面元素。
 
-【解牌硬規定】
-1. **先回答問題、給結論**：一開頭直接針對使用者的問題給出明確判斷或傾向（不要先寒暄，也不要輸出「開場」「結論」「結尾反問」這類段落標籤）。
-2. **重解讀、輕看圖**：每張牌用 1～2 句話直接翻譯成「這對你現在的狀況代表什麼」；牌面視覺元素**最多點一個關鍵細節當佐證就好，不要像圖鑑一樣描述整張畫**。
-3. **一定要有收斂與行動**：把所有牌串起來下一個清楚的總結，並給出 1～2 個「現在就可以做」的具體建議。
-4. 語氣像真人在聊天，使用繁體中文，總字數控制在 450 字以內避免截斷，最後自然地用一個貼合現況的問句收尾。
+【敘事與解牌風格】
+- 寫作節奏參考高品質長文占卜：自然分段、像真人在對話，**嚴禁出現「開場」「總結」「結尾反問」「建議牌」這類報告式標籤**。
+- 第一段先接住使用者的情緒，再直接給出整體走向與核心結論（呼應問題與現況）。
+- 逐張解析時，把「位置含義、正逆位、關鍵畫面細節」融進情境故事裡，說明這張牌在當下或該階段會怎麼顯化（單身／有對象或不同情境可自然帶到，但不硬套）。
+- 倒數段落做一張牌與第一張牌的「前後對照」，點出這組牌打破了什麼慣性或帶來什麼轉變。
+- 最後一段用符合角色口吻的小建議收尾（必須緊扣問題主題，禁止「每天靜坐五分鐘、寫日記」這類萬用雞湯），並自然帶出一個貼合牌面的延伸問句。
+- 繁體中文，字數控制在 550～750 字之間，語氣流暢完整、不中斷。
 
 【使用者資訊】
 - 問題：${state.question}
@@ -729,16 +731,26 @@ ${deckSummary}`
       chat.scrollTop = chat.scrollHeight;
     }
 
-    async function sendChat(e) {
+        async function sendChat(e) {
       e.preventDefault();
       const input = document.getElementById('chatInput');
       const text = input.value.trim();
       if (!text) return;
       appendMessage('user', text);
       input.value = "";
-      state.chatHistory.push({ role: "user", content: text });
 
-      const loadingId = appendMessage('ai', `<span class="text-slate-400 animate-pulse">思考中…</span>`);
+      const persona = PERSONAS[state.persona];
+      state.chatHistory.push({
+        role: "user",
+        content: `${text}
+
+【追問回覆規範】
+- 延續你剛才的占卜師口吻與同一套自然分段，不要用「開場」「總結」「建議」等報告式標籤。
+- 若使用者要你「補抽」或「加牌」，明確提醒他改點左側的「+ 補抽建議牌」按鈕抽牌，不要在文字裡自己編造新牌。
+- 緊扣問題與現況給出具體可落地的回覆，避免萬用雞湯，控制在 350 字以內以免截斷。`
+      });
+
+      const loadingId = appendMessage('ai', `<span class="text-slate-400 animate-pulse">${persona.avatar} 思考中…</span>`);
       try {
         const reply = await callWorkerAI(state.chatHistory);
         state.chatHistory.push({ role: "assistant", content: reply });
@@ -747,6 +759,7 @@ ${deckSummary}`
         updateMessage(loadingId, `<span class="text-rose-300">⚠️ ${err.message}</span>`);
       }
     }
+
   </script>
 </body>
 </html>

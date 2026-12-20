@@ -220,12 +220,14 @@
       </div>
     </section>
 
-    <!-- 步驟 4：看圖說故事 + 自動深度解牌 + 無上限追問 -->
+    <!-- 步驟 4：看圖說故事 + 自動深度解牌 + 補抽建議牌 + 無上限追問 -->
     <section id="step4" class="hidden grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       <div class="lg:col-span-5 bg-slate-900/80 border border-slate-700 rounded-2xl p-4 space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <h3 class="serif text-lg font-bold text-amber-200">你的牌陣圖像</h3>
-          <span class="text-xs text-slate-400">點擊放大看細節</span>
+          <button id="drawAdviceBtn" onclick="drawAdviceCard()" class="text-xs px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/50 font-medium transition whitespace-nowrap">
+            + 補抽建議牌
+          </button>
         </div>
         <div id="readingCardsPreview" class="grid grid-cols-3 gap-2.5"></div>
         <div id="cardDetailBox" class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-xs md:text-sm text-slate-300 leading-relaxed min-h-[100px]">
@@ -238,7 +240,7 @@
           <span id="chatAvatar" class="text-2xl">🌙</span>
           <div>
             <div id="chatName" class="serif font-bold text-amber-200 text-sm md:text-base">希雅</div>
-            <div id="connectionStatus" class="text-xs text-emerald-400">● 連線中 · 支援無限次追問與看圖引導</div>
+            <div id="connectionStatus" class="text-xs text-emerald-400">● 連線中 · 支援補抽建議牌與無限次追問</div>
           </div>
         </div>
 
@@ -257,6 +259,7 @@
 
   <script>
     const WORKER_API_URL = "https://young-fog-c8fb.tsengnico0625.workers.dev";
+    const MAX_ADVICE_CARDS = 3;
 
     let TAROT_DECK = [];
     const PERSONAS = {
@@ -292,6 +295,7 @@
       context: "",
       shuffledPool: [],
       drawn: [],
+      adviceCards: [],
       flippedCount: 0,
       chatHistory: []
     };
@@ -306,6 +310,20 @@
       }
     }
     loadTarotData();
+
+    function formatMarkdown(md = "") {
+      const escaped = String(md)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      return escaped
+        .replace(/^---+$/gm, '<hr class="border-slate-700 my-3">')
+        .replace(/^###\s+(.*)$/gm, '<h4 class="serif font-bold text-amber-200 mt-3 mb-1">$1</h4>')
+        .replace(/^##\s+(.*)$/gm, '<h3 class="serif text-base font-bold text-amber-300 mt-3 mb-1.5">$1</h3>')
+        .replace(/\*{2,}([^*\n]+?)\*{2,}/g, '<strong class="text-amber-100 font-semibold">$1</strong>')
+        .replace(/^\s*-\s+(.*)$/gm, '<li class="ml-4 list-disc">$1</li>')
+        .replace(/\n/g, "<br>");
+    }
 
     function renderCardImage(c, extraClass = "") {
       const safeName = c.name.split(' ')[0];
@@ -344,12 +362,11 @@
       showStep(2);
     }
 
-     function analyzeQuestion() {
+    function analyzeQuestion() {
       const q = document.getElementById('userQuestion').value.trim();
       if (!q) return alert("請先輸入你想問的問題！");
       state.question = q;
 
-      const isChoice = /要不要|還是|二選一|抉擇|選哪|告白|丟球|攤牌/.test(q);
       const isRelation = /告白|感情|曖昧|喜歡|對方|交往|關係|復合|冷戰/.test(q);
       const isInner = /焦慮|內耗|壓力|累|迷惘|情緒|睡不好|自我懷疑/.test(q);
 
@@ -381,18 +398,15 @@
           "這個念頭通常在什麼時間點最容易放大？",
           "最近有沒有一件小事讓你覺得特別消耗？"
         ];
-      } else if (isChoice) {
-        spreadKey = "choice";
-        reason = "建議用「二選一牌陣」對照不同行動的走向。";
       }
 
       const selectEl = document.getElementById('spreadSelect');
       if (selectEl) selectEl.value = spreadKey;
 
       const toneLead = {
-        healing: `針對「${q}」，我先幫你把牌陣切到 **${SPREADS[spreadKey].label}**（${reason}）。在抽牌前想先聽聽：`,
-        sharp: `問「${q}」之前先對焦——我幫你切到 **${SPREADS[spreadKey].label}**（${reason}）。先回答這兩題：`,
-        mystic: `「${q}」之象宜以 **${SPREADS[spreadKey].label}** 映照（${reason}）。入局前先留兩道引子：`
+        healing: `針對「${q}」，我先幫你把牌陣切到 <strong>${SPREADS[spreadKey].label}</strong>（${reason}）。在抽牌前想先聽聽：`,
+        sharp: `問「${q}」之前先對焦——我幫你切到 <strong>${SPREADS[spreadKey].label}</strong>（${reason}）。先回答這兩題：`,
+        mystic: `「${q}」之象宜以 <strong>${SPREADS[spreadKey].label}</strong> 映照（${reason}）。入局前先留兩道引子：`
       };
 
       document.getElementById('clarifyMsg').innerHTML =
@@ -408,9 +422,9 @@
       state.spreadKey = document.getElementById('spreadSelect').value;
       state.positions = SPREADS[state.spreadKey].positions;
       state.drawn = [];
+      state.adviceCards = [];
       state.flippedCount = 0;
 
-      // 洗開完整 78 張牌
       const pool = [...TAROT_DECK];
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -453,7 +467,6 @@
         </div>
       `).join('');
 
-      // 展開完整 78 張，帶有微幅弧度
       const n = state.shuffledPool.length;
       document.getElementById('fanDeck').innerHTML = state.shuffledPool.map((_, idx) => {
         const ratio = (idx / Math.max(1, n - 1)) - 0.5;
@@ -529,6 +542,85 @@
       }
     }
 
+    function getAllCardsForPreview() {
+      return [
+        ...state.drawn.map((c, idx) => ({ ...c, group: "main", index: idx })),
+        ...state.adviceCards.map((c, idx) => ({ ...c, group: "advice", index: idx }))
+      ];
+    }
+
+    function renderReadingPreview() {
+      const preview = document.getElementById('readingCardsPreview');
+      const all = getAllCardsForPreview();
+      preview.innerHTML = all.map((c) => {
+        const isAdvice = c.group === "advice";
+        return `
+          <button onclick="showCardDetail('${c.group}', ${c.index})"
+            class="bg-slate-950 border ${isAdvice ? 'border-amber-400/70' : 'border-slate-700'} hover:border-amber-300 rounded-xl p-1.5 transition text-center flex flex-col items-center">
+            <div class="text-[9px] mb-1 px-1.5 py-0.5 rounded ${isAdvice ? 'bg-amber-500/20 text-amber-200' : 'bg-slate-800 text-slate-300'}">
+              ${c.position}
+            </div>
+            <div class="w-full h-24 sm:h-28 flex items-center justify-center overflow-hidden">
+              ${renderCardImage(c)}
+            </div>
+            <div class="text-[10px] mt-1 font-medium leading-tight ${c.isReversed ? 'text-rose-300' : 'text-amber-200'}">
+              ${c.name.split(' ')[0]}<br>${c.isReversed ? '逆位' : '正位'}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const adviceBtn = document.getElementById('drawAdviceBtn');
+      if (state.adviceCards.length >= MAX_ADVICE_CARDS) {
+        adviceBtn.disabled = true;
+        adviceBtn.textContent = `已補抽 ${MAX_ADVICE_CARDS} 張`;
+        adviceBtn.className = "text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed whitespace-nowrap";
+      } else {
+        adviceBtn.disabled = false;
+        adviceBtn.textContent = `+ 補抽建議牌 (${state.adviceCards.length}/${MAX_ADVICE_CARDS})`;
+      }
+    }
+
+    async function drawAdviceCard() {
+      if (state.adviceCards.length >= MAX_ADVICE_CARDS) return;
+      const usedIds = new Set([
+        ...state.drawn.map(c => c.id),
+        ...state.adviceCards.map(c => c.id)
+      ]);
+      const candidates = TAROT_DECK.filter(c => !usedIds.has(c.id));
+      if (!candidates.length) return alert("牌庫已經沒有剩餘可補抽的牌了。");
+
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+      const num = state.adviceCards.length + 1;
+      const adviceCard = {
+        ...picked,
+        isReversed: Math.random() < 0.5,
+        position: `建議牌 ${num}`
+      };
+      state.adviceCards.push(adviceCard);
+      renderReadingPreview();
+      showCardDetail("advice", state.adviceCards.length - 1);
+
+      const persona = PERSONAS[state.persona];
+      appendMessage('user', `我想補抽一張建議牌（抽到：${adviceCard.position} · ${adviceCard.name} ${adviceCard.isReversed ? '逆位' : '正位'}）`);
+      state.chatHistory.push({
+        role: "user",
+        content: `我剛補抽了一張【${adviceCard.position}】：${adviceCard.name}（${adviceCard.isReversed ? '逆位' : '正位'}）。
+- 牌面視覺元素：${adviceCard.elements}
+- 核心牌義：${adviceCard.isReversed ? adviceCard.reversed : adviceCard.upright}
+請結合我原本的牌陣與問題，用 250 字左右解析這張建議牌並給出下一步行動。`
+      });
+
+      const loadingId = appendMessage('ai', `<span class="text-amber-200 animate-pulse">${persona.avatar} 正在解讀你的建議牌…</span>`);
+      try {
+        const reply = await callWorkerAI(state.chatHistory);
+        state.chatHistory.push({ role: "assistant", content: reply });
+        updateMessage(loadingId, formatMarkdown(reply));
+      } catch (err) {
+        updateMessage(loadingId, `<span class="text-rose-300">⚠️ ${err.message}</span>`);
+      }
+    }
+
     async function callWorkerAI(messages) {
       const res = await fetch(WORKER_API_URL, {
         method: "POST",
@@ -555,17 +647,7 @@
     }
 
     async function goToReading() {
-      const preview = document.getElementById('readingCardsPreview');
-      preview.innerHTML = state.drawn.map((c, idx) => `
-        <button onclick="showCardDetail(${idx})" class="bg-slate-950 border border-slate-700 hover:border-amber-400 rounded-xl p-1.5 transition text-center flex flex-col items-center">
-          <div class="w-full h-24 sm:h-28 flex items-center justify-center overflow-hidden">
-            ${renderCardImage(c)}
-          </div>
-          <div class="text-[10px] mt-1 font-medium leading-tight ${c.isReversed ? 'text-rose-300' : 'text-amber-200'}">
-            ${c.name.split(' ')[0]}<br>${c.isReversed ? '逆位' : '正位'}
-          </div>
-        </button>
-      `).join('');
+      renderReadingPreview();
 
       const deckSummary = state.drawn.map(c =>
         `【${c.position}】${c.name}（${c.isReversed ? '逆位' : '正位'}）\n- 牌面視覺元素：${c.elements}\n- 核心牌義：${c.isReversed ? c.reversed : c.upright}`
@@ -578,11 +660,11 @@
           content: `${persona.systemPrompt}
 
 本次使用的是「${SPREADS[state.spreadKey].label}」。請嚴格根據以下知識庫牌義進行深度塔羅解讀，不可胡謅不存在的牌面元素。
-回覆請使用繁體中文，結構包含：
+回覆請使用繁體中文，總字數控制在 550 字以內以避免截斷，結構包含：
 1. 符合角色口吻的簡短開場（呼應使用者的問題與現況）
-2. 逐張解析牌陣中的每張牌：結合「位置含義」、「正逆位」與「至少一個具體牌面視覺元素」說故事
-3. 整體串聯與現實建議：整組牌連起來代表什麼趨勢？給出 1～2 個具體可執行的方向
-4. 結尾提出一個貼合牌面的延伸反問，邀請使用者繼續對話
+2. 逐張解析牌陣：每張牌用 2～3 句話結合「位置含義」、「正逆位」與「具體牌面視覺元素」
+3. 整體串聯與 1～2 個具體可執行建議
+4. 結尾一個貼合牌面的延伸反問
 
 【使用者資訊】
 - 問題：${state.question}
@@ -611,8 +693,9 @@ ${deckSummary}`
       }
     }
 
-    function showCardDetail(idx) {
-      const c = state.drawn[idx];
+    function showCardDetail(group, idx) {
+      const c = group === "advice" ? state.adviceCards[idx] : state.drawn[idx];
+      if (!c) return;
       document.getElementById('cardDetailBox').innerHTML = `
         <div class="font-bold text-amber-200 mb-1">${c.position}：${c.name}（${c.isReversed ? '逆位' : '正位'}）</div>
         <div class="mb-1.5"><span class="text-indigo-300 font-medium">👁️ 牌面視覺元素：</span>${c.elements}</div>
@@ -663,22 +746,6 @@ ${deckSummary}`
         updateMessage(loadingId, `<span class="text-rose-300">⚠️ ${err.message}</span>`);
       }
     }
-
-    function formatMarkdown(md = "") {
-  const escaped = md
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-  return escaped
-    .replace(/^---+$/gm, '<hr class="border-slate-700 my-3">')
-    .replace(/^###\s+(.*)$/gm, '<h4 class="serif font-bold text-amber-200 mt-3 mb-1">$1</h4>')
-    .replace(/^##\s+(.*)$/gm, '<h3 class="serif text-base font-bold text-amber-300 mt-3 mb-1.5">$1</h3>')
-    .replace(/\*{2,}([^*\n]+?)\*{2,}/g, '<strong class="text-amber-100 font-semibold">$1</strong>')
-    .replace(/^\s*-\s+(.*)$/gm, '<li class="ml-4 list-disc">$1</li>')
-    .replace(/\n/g, "<br>");
-}
-
-
   </script>
 </body>
 </html>

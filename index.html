@@ -670,13 +670,14 @@ ${deckSummary}`
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
   return escaped
-    .replace(/^---$/gm, '<hr class="border-slate-700 my-3">')
-    .replace(/^### (.*)$/gm, '<h4 class="serif font-bold text-amber-200 mt-3 mb-1">$1</h4>')
-    .replace(/^## (.*)$/gm, '<h3 class="serif text-base font-bold text-amber-300 mt-3 mb-1.5">$1</h3>')
-    .replace(/\*\*(.*?)\*\*/g, '<strong class="text-amber-100 font-semibold">$1</strong>')
-    .replace(/^- (.*)$/gm, '<li class="ml-4 list-disc">$1</li>')
+    .replace(/^---+$/gm, '<hr class="border-slate-700 my-3">')
+    .replace(/^###\s+(.*)$/gm, '<h4 class="serif font-bold text-amber-200 mt-3 mb-1">$1</h4>')
+    .replace(/^##\s+(.*)$/gm, '<h3 class="serif text-base font-bold text-amber-300 mt-3 mb-1.5">$1</h3>')
+    .replace(/\*{2,}([^*\n]+?)\*{2,}/g, '<strong class="text-amber-100 font-semibold">$1</strong>')
+    .replace(/^\s*-\s+(.*)$/gm, '<li class="ml-4 list-disc">$1</li>')
     .replace(/\n/g, "<br>");
 }
+
 
   </script>
 </body>

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>迴光之境 AI 塔羅 | 互動式情境解牌</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Noto Sans TC', sans-serif; background: radial-gradient(circle at top, #1e1b4b, #0f172a 65%, #020617); }
+    .serif { font-family: 'Noto Serif TC', serif; }
+    /* 3D 翻牌效果 */
+    .card-scene { perspective: 1000px; }
+    .card-inner {
+      transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      transform-style: preserve-3d;
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+    .card-inner.is-flipped { transform: rotateY(180deg); }
+    .card-face {
+      backface-visibility: hidden;
+      position: absolute;
+      inset: 0;
+      border-radius: 0.75rem;
+      overflow: hidden;
+    }
+    .card-back {
+      background: linear-gradient(135deg, #312e81 0%, #1e1b4b 50%, #4c1d95 100%);
+      border: 2px solid #fbbf24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-front {
+      transform: rotateY(180deg);
+      background: #0f172a;
+      border: 2px solid #e2e8f0;
+    }
+    .reversed { transform: rotate(180deg); }
+    /* 捲軸美化 */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col">
+
+  <!-- 頂部導覽列 (RWD) -->
+  <header class="border-b border-indigo-500/20 bg-slate-950/60 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">🔮</span>
+        <h1 class="serif text-lg md:text-xl font-bold tracking-wider text-amber-200">迴光之境</h1>
+        <span class="hidden sm:inline-block text-xs px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">AI 情境塔羅</span>
+      </div>
+      <div id="currentPersonaBadge" class="text-xs md:text-sm px-3 py-1 rounded-full bg-slate-800 border border-amber-400/40 text-amber-200 flex items-center gap-1.5 cursor-pointer" onclick="showStep(1)">
+        <span>✨</span> 尚未選擇占卜師
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 flex flex-col gap-6">
+
+    <!-- 步驟指示器 -->
+    <div class="flex justify-center items-center gap-2 md:gap-4 text-xs md:text-sm text-slate-400">
+      <span id="dot1" class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/50 font-medium">1. 占卜師</span>
+      <span>→</span>
+      <span id="dot2" class="px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-700">2. 釐清問題</span>
+      <span>→</span>
+      <span id="dot3" class="px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-700">3. 抽牌儀式</span>
+      <span>→</span>
+      <span id="dot4" class="px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-700">4. 看圖解牌</span>
+    </div>
+
+    <!-- 步驟 1：選擇專屬占卜師角色 -->
+    <section id="step1" class="space-y-6">
+      <div class="text-center space-y-2">
+        <h2 class="serif text-2xl md:text-3xl font-bold text-white">選擇你的專屬占卜師</h2>
+        <p class="text-slate-400 text-sm md:text-base">不同角色會影響提問釐清的切入點，以及解牌時的說話溫度與風格</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+        <button onclick="selectPersona('healing')" class="text-left group bg-slate-900/70 hover:bg-indigo-950/60 border border-slate-700 hover:border-amber-400/60 rounded-2xl p-5 transition-all duration-300 shadow-lg">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-400 to-indigo-600 flex items-center justify-center text-3xl mb-4 shadow-md group-hover:scale-105 transition-transform">🌙</div>
+          <h3 class="serif text-xl font-bold text-amber-200 mb-1">溫柔療癒系 · 希雅</h3>
+          <p class="text-xs text-indigo-300 mb-3">關鍵字：共感陪伴、心理探索、R.I.T.E. 引導</p>
+          <p class="text-sm text-slate-300 leading-relaxed">「先深呼吸，告訴我你此刻最在意的是什麼？牌面像一面溫柔的鏡子，我們一起慢慢看懂它。」</p>
+        </button>
+
+        <button onclick="selectPersona('sharp')" class="text-left group bg-slate-900/70 hover:bg-rose-950/40 border border-slate-700 hover:border-rose-400/60 rounded-2xl p-5 transition-all duration-300 shadow-lg">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-600 flex items-center justify-center text-3xl mb-4 shadow-md group-hover:scale-105 transition-transform">⚔️</div>
+          <h3 class="serif text-xl font-bold text-rose-200 mb-1">犀利直球系 · 凱爾</h3>
+          <p class="text-xs text-rose-300 mb-3">關鍵字：破除盲點、現實分析、不灌雞湯</p>
+          <p class="text-sm text-slate-300 leading-relaxed">「少講感覺，先交代你們現在的真實關係。牌不會騙人，我會直接點出你不想面對的那個盲點。」</p>
+        </button>
+
+        <button onclick="selectPersona('mystic')" class="text-left group bg-slate-900/70 hover:bg-emerald-950/40 border border-slate-700 hover:border-emerald-400/60 rounded-2xl p-5 transition-all duration-300 shadow-lg">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-3xl mb-4 shadow-md group-hover:scale-105 transition-transform">🕯️</div>
+          <h3 class="serif text-xl font-bold text-emerald-200 mb-1">神秘古典系 · 奧菲</h3>
+          <p class="text-xs text-emerald-300 mb-3">關鍵字：符號象徵、元素對應、神話原型</p>
+          <p class="text-sm text-slate-300 leading-relaxed">「牌面中的每一朵花、每一道光都有其寓言。讓古老的符號為你揭開表象之下的命運脈絡。」</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- 步驟 2：背景釐清與智慧牌陣推薦 -->
+    <section id="step2" class="hidden max-w-2xl mx-auto w-full space-y-5">
+      <div class="text-center space-y-1">
+        <h2 class="serif text-2xl font-bold text-white">背景釐清 & 牌陣推薦</h2>
+        <p class="text-slate-400 text-sm">為了避免「亂解牌」，先簡單說說你的困惑，占卜師會反問確認並推薦最適合的牌陣</p>
+      </div>
+
+      <div class="bg-slate-900/80 border border-slate-700 rounded-2xl p-4 md:p-6 space-y-4 shadow-xl">
+        <div>
+          <label class="block text-sm text-amber-200 mb-2 font-medium">你想問什麼問題？</label>
+          <textarea id="userQuestion" rows="3" placeholder="例如：我跟系上一個學弟最近常聊天，想知道我們有機會發展嗎？" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none p-3 text-sm text-white placeholder-slate-500"></textarea>
+        </div>
+
+        <button onclick="analyzeQuestion()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition shadow-lg">
+          讓占卜師分析並反問背景 ✨
+        </button>
+
+        <div id="clarifyBox" class="hidden pt-4 border-t border-slate-800 space-y-3">
+          <div id="clarifyMsg" class="text-sm text-indigo-100 bg-indigo-950/60 border border-indigo-500/30 p-3.5 rounded-xl leading-relaxed"></div>
+          <input id="userContext" type="text" placeholder="簡單補充現況（例：剛認識一個月，有單獨見過一次，目前偏朋友）" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none p-3 text-sm text-white">
+          
+          <div class="bg-slate-950/80 border border-amber-500/30 p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs text-amber-300 font-medium">系統推薦牌陣</div>
+              <div id="recommendedSpread" class="serif text-lg font-bold text-white">聖三角牌陣（過去 / 現在 / 未來）</div>
+            </div>
+            <button onclick="goToDraw()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition whitespace-nowrap">
+              確認並開始洗牌 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 步驟 3：互動式洗牌與抽牌 -->
+    <section id="step3" class="hidden space-y-6">
+      <div class="text-center space-y-1">
+        <h2 class="serif text-2xl font-bold text-white">靜下心，點擊翻開 3 張牌</h2>
+        <p class="text-slate-400 text-sm">系統已執行 Fisher-Yates 洗牌演算法（含 50% 逆位機率）</p>
+      </div>
+
+      <div id="cardGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-4xl mx-auto"></div>
+
+      <div class="flex justify-center pt-2">
+        <button id="toChatBtn" onclick="goToReading()" disabled class="px-8 py-3 rounded-xl bg-slate-700 text-slate-400 font-bold transition disabled:cursor-not-allowed">
+          請先翻開所有卡牌 (0/3)
+        </button>
+      </div>
+    </section>
+
+    <!-- 步驟 4：看圖說故事 + RAG 解牌 + 無上限對話區 -->
+    <section id="step4" class="hidden grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-5 bg-slate-900/80 border border-slate-700 rounded-2xl p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="serif text-lg font-bold text-amber-200">你的牌陣圖像</h3>
+          <span class="text-xs text-slate-400">點擊放大看細節</span>
+        </div>
+        <div id="readingCardsPreview" class="grid grid-cols-3 gap-3"></div>
+        <div id="cardDetailBox" class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-xs md:text-sm text-slate-300 leading-relaxed min-h-[100px]">
+          👆 點擊上方任一張卡牌，查看它的<span class="text-amber-300">牌面視覺元素</span>與<span class="text-indigo-300">正逆位核心牌義</span>（讀取自外部 <code>tarot-data.json</code>）。
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 bg-slate-900/80 border border-slate-700 rounded-2xl flex flex-col h-[65vh] lg:h-[72vh] overflow-hidden shadow-xl">
+        <div class="px-4 py-3 border-b border-slate-800 bg-slate-950/50 flex items-center gap-3">
+          <span id="chatAvatar" class="text-2xl">🌙</span>
+          <div>
+            <div id="chatName" class="serif font-bold text-amber-200 text-sm md:text-base">希雅</div>
+            <div id="connectionStatus" class="text-xs text-emerald-400">● 連線中 · 支援無限次追問與看圖引導</div>
+          </div>
+        </div>
+
+        <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-4 text-sm"></div>
+
+        <form onsubmit="sendChat(event)" class="p-3 border-t border-slate-800 bg-slate-950/70 flex gap-2">
+          <input id="chatInput" type="text" placeholder="針對牌面細節或現實狀況繼續追問..." class="flex-1 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none px-4 py-2.5 text-sm text-white">
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">
+            送出
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ====== 設定區：部署 Cloudflare Worker 後，將網址填入這裡 ======
+    const WORKER_API_URL = ""; // 例如 "https://tarot-api.your-name.workers.dev"
+
+    let TAROT_DECK = [];
+    const PERSONAS = {
+      healing: {
+        name: "溫柔療癒系 · 希雅",
+        avatar: "🌙",
+        systemPrompt: "你是溫柔療癒系塔羅占卜師「希雅」，擅長共感陪伴與心理探索。請根據知識庫牌義與牌面視覺元素引導使用者自我覺察，語氣溫暖柔和。"
+      },
+      sharp: {
+        name: "犀利直球系 · 凱爾",
+        avatar: "⚔️",
+        systemPrompt: "你是犀利直球系塔羅占卜師「凱爾」，不灌雞湯，直接點出盲點與現實狀況。請根據知識庫牌義做精準務實的分析。"
+      },
+      mystic: {
+        name: "神秘古典系 · 奧菲",
+        avatar: "🕯️",
+        systemPrompt: "你是神秘古典系塔羅占卜師「奧菲」，熱愛符號象徵、元素對應與神話原型。請帶領使用者從牌面細節看見命運脈絡。"
+      }
+    };
+
+    let state = { persona: null, question: "", context: "", drawn: [], flippedCount: 0, chatHistory: [] };
+
+    // 初始化：讀取外部 tarot-data.json
+    async function loadTarotData() {
+      try {
+        const res = await fetch("./tarot-data.json");
+        TAROT_DECK = await res.json();
+        console.log(`已載入 ${TAROT_DECK.length} 張塔羅牌資料`);
+      } catch (err) {
+        console.error("無法讀取 tarot-data.json，請確認是否透過伺服器或 GitHub Pages 開啟", err);
+      }
+    }
+    loadTarotData();
+
+    function showStep(n) {
+      [1, 2, 3, 4].forEach(i => {
+        const el = document.getElementById(`step${i}`);
+        el.classList.add('hidden');
+        if (i === 4) el.classList.remove('grid');
+        document.getElementById(`dot${i}`).className = "px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-700";
+      });
+      const active = document.getElementById(`step${n}`);
+      active.classList.remove('hidden');
+      if (n === 4) active.classList.add('grid');
+      document.getElementById(`dot${n}`).className = "px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/50 font-medium";
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectPersona(key) {
+      state.persona = key;
+      const p = PERSONAS[key];
+      document.getElementById('currentPersonaBadge').innerHTML = `<span>${p.avatar}</span> ${p.name}`;
+      document.getElementById('chatAvatar').textContent = p.avatar;
+      document.getElementById('chatName').textContent = p.name;
+      showStep(2);
+    }
+
+    function analyzeQuestion() {
+      const q = document.getElementById('userQuestion').value.trim();
+      if (!q) return alert("請先輸入你想問的問題！");
+      state.question = q;
+
+      const msgMap = {
+        healing: `聽到你想問「${q}」，為了讓等一下的解讀更貼近你的心，可以先告訴我：<br>1. 你們目前的真實關係是什麼階段？<br>2. 最近有沒有發生什麼讓你特別在意的小事件？`,
+        sharp: `先停一下，「${q}」太模糊了。解牌前先交代清楚：<br>1. 你跟他現在是朋友、曖昧還是完全沒熟？<br>2. 你真正想知道的是「有沒有機會」，還是「該不該放下」？`,
+        mystic: `星象已接收到你的疑問。然命運之鏡需映照現實方能清晰——請告知我，你們目前處於何種緣分階段？心中最深的執念為何？`
+      };
+      document.getElementById('clarifyMsg').innerHTML = msgMap[state.persona];
+      document.getElementById('clarifyBox').classList.remove('hidden');
+    }
+
+    function goToDraw() {
+      if (TAROT_DECK.length < 3) {
+        return alert("牌庫尚未載入完成（請確認 tarot-data.json 與 index.html 放在同一個資料夾，並透過 GitHub Pages 或 Live Server 開啟）。");
+      }
+      state.context = document.getElementById('userContext').value.trim() || "未特別補充";
+      const deck = [...TAROT_DECK];
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      const labels = ["過去 / 背景", "現在 / 核心", "未來 / 走向"];
+      state.drawn = deck.slice(0, 3).map((card, idx) => ({
+        ...card,
+        position: labels[idx],
+        isReversed: Math.random() < 0.5
+      }));
+      state.flippedCount = 0;
+
+      const grid = document.getElementById('cardGrid');
+      grid.innerHTML = state.drawn.map((c, idx) => `
+        <div class="flex flex-col items-center gap-2">
+          <div class="text-xs font-medium text-amber-300 tracking-wider">${c.position}</div>
+          <div class="card-scene w-48 h-80 sm:w-full sm:h-72 md:h-80 cursor-pointer" onclick="flipCard(${idx})">
+            <div id="cardInner${idx}" class="card-inner">
+              <div class="card-face card-back shadow-xl">
+                <div class="text-center">
+                  <div class="text-4xl mb-2">✦</div>
+                  <div class="serif text-amber-200 text-xs tracking-widest">點擊翻牌</div>
+                </div>
+              </div>
+              <div class="card-face card-front flex flex-col justify-between p-1.5 bg-slate-900">
+                <img src="${c.img}" alt="${c.name}" class="w-full h-[85%] object-contain rounded ${c.isReversed ? 'reversed' : ''}">
+                <div class="text-center text-xs font-bold py-1 ${c.isReversed ? 'text-rose-300' : 'text-amber-200'}">
+                  ${c.name.split(' ')[0]} · ${c.isReversed ? '逆位' : '正位'}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      const btn = document.getElementById('toChatBtn');
+      btn.disabled = true;
+      btn.textContent = "請先翻開所有卡牌 (0/3)";
+      btn.className = "px-8 py-3 rounded-xl bg-slate-700 text-slate-400 font-bold transition";
+      showStep(3);
+    }
+
+    function flipCard(idx) {
+      const inner = document.getElementById(`cardInner${idx}`);
+      if (inner.classList.contains('is-flipped')) return;
+      inner.classList.add('is-flipped');
+      state.flippedCount++;
+      const btn = document.getElementById('toChatBtn');
+      if (state.flippedCount === 3) {
+        btn.disabled = false;
+        btn.textContent = "進入看圖式聊天解牌 →";
+        btn.className = "px-8 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold shadow-lg transition cursor-pointer";
+      } else {
+        btn.textContent = `請先翻開所有卡牌 (${state.flippedCount}/3)`;
+      }
+    }
+
+    function goToReading() {
+      const preview = document.getElementById('readingCardsPreview');
+      preview.innerHTML = state.drawn.map((c, idx) => `
+        <button onclick="showCardDetail(${idx})" class="bg-slate-950 border border-slate-700 hover:border-amber-400 rounded-xl p-1.5 transition text-center">
+          <img src="${c.img}" class="w-full rounded ${c.isReversed ? 'reversed' : ''}">
+          <div class="text-[11px] mt-1 font-medium ${c.isReversed ? 'text-rose-300' : 'text-amber-200'}">
+            ${c.name.split(' ')[0]}<br>${c.isReversed ? '逆位' : '正位'}
+          </div>
+        </button>
+      `).join('');
+
+      const c1 = state.drawn[0], c2 = state.drawn[1], c3 = state.drawn[2];
+      const deckSummary = state.drawn.map(c =>
+        `${c.position}: ${c.name} (${c.isReversed ? '逆位' : '正位'}) | 元素: ${c.elements} | 牌義: ${c.isReversed ? c.reversed : c.upright}`
+      ).join("\n");
+
+      state.chatHistory = [
+        {
+          role: "system",
+          content: `${PERSONAS[state.persona].systemPrompt}\n使用者問題：${state.question}\n背景補充：${state.context}\n抽到的牌陣與知識庫資料：\n${deckSummary}`
+        }
+      ];
+
+      const chat = document.getElementById('chatMessages');
+      chat.innerHTML = "";
+      const firstReply = `好，我們來看看你的牌陣：<br>
+        <b>過去</b>：${c1.name}（${c1.isReversed ? '逆位' : '正位'}）<br>
+        <b>現在</b>：${c2.name}（${c2.isReversed ? '逆位' : '正位'}）<br>
+        <b>未來</b>：${c3.name}（${c3.isReversed ? '逆位' : '正位'}）<br><br>
+        你可以先點左邊的牌放大看看圖像細節。對我來說，<b>${c2.name}</b>牌面中的「${c2.elements.split('、')[0]}」特別搶眼——結合你說的現況「${state.context}」，你覺得這個畫面最像你現在的什麼感覺？`;
+
+      state.chatHistory.push({ role: "assistant", content: firstReply.replace(/<[^>]+>/g, '') });
+      appendMessage('ai', firstReply);
+      showStep(4);
+    }
+
+    function showCardDetail(idx) {
+      const c = state.drawn[idx];
+      document.getElementById('cardDetailBox').innerHTML = `
+        <div class="font-bold text-amber-200 mb-1">${c.position}：${c.name}（${c.isReversed ? '逆位' : '正位'}）</div>
+        <div class="mb-1.5"><span class="text-indigo-300 font-medium">👁️ 牌面視覺元素：</span>${c.elements}</div>
+        <div><span class="text-emerald-300 font-medium">📖 知識庫牌義：</span>${c.isReversed ? c.reversed : c.upright}</div>
+      `;
+    }
+
+    function appendMessage(role, html) {
+      const chat = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = role === 'user' ? "flex justify-end" : "flex justify-start";
+      div.innerHTML = `<div class="max-w-[85%] rounded-2xl px-4 py-2.5 leading-relaxed ${
+        role === 'user'
+          ? 'bg-amber-500 text-slate-950 font-medium rounded-tr-sm'
+          : 'bg-slate-800 text-slate-100 border border-slate-700 rounded-tl-sm'
+      }">${html}</div>`;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    async function sendChat(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      appendMessage('user', text);
+      input.value = "";
+      state.chatHistory.push({ role: "user", content: text });
+
+      if (!WORKER_API_URL) {
+        setTimeout(() => {
+          const mock = `（尚未填入 <code>WORKER_API_URL</code>，目前為離線模擬回覆。部署好 <code>worker.js</code> 後填入網址即可啟用真實 Groq API！）<br><br>收到你的回饋：「${text}」。如果把這份感受放回 <b>${state.drawn[2].name}</b> 的未來走向裡，你會希望自己接下來採取主動還是先觀察呢？`;
+          appendMessage('ai', mock);
+        }, 500);
+        return;
+      }
+
+      try {
+        const res = await fetch(WORKER_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: state.chatHistory })
+        });
+        const data = await res.json();
+        const reply = data?.choices?.[0]?.message?.content || "抱歉，占卜師暫時連不上靈界訊號。";
+        state.chatHistory.push({ role: "assistant", content: reply });
+        appendMessage('ai', reply.replace(/\n/g, '<br>'));
+      } catch (err) {
+        appendMessage('ai', `連線錯誤：${err.message}`);
+      }
+    }
+  </script>
+</body>
+</html>
